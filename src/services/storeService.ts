@@ -617,6 +617,14 @@ export const storeService = {
 			rows.map((r) => ({ ...r, created_at: r.followed_at, id: r.user_id })),
 			limit,
 		)
-		return { followers: list.map((r) => r.user), nextCursor, hasMore }
+		return {
+			// `followed_at` rides along with each user row — it's the column this
+			// whole cursor pagination is already ordered by (see
+			// `buildCursorFilter` above), so exposing it for the card's own
+			// "following since …" line costs no extra query or join.
+			followers: list.map((r) => ({ ...r.user, followed_at: r.followed_at })),
+			nextCursor,
+			hasMore,
+		}
 	},
 }
